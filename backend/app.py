@@ -75,13 +75,30 @@ class FirebaseManager:
         return cls._instance
 
     def initialize(self, cred_path: str = None):
-        """Inicializa Firebase desde variable de entorno o archivo JSON."""
+        """Inicializa Firebase desde variables de entorno separadas o archivo JSON."""
         if self.initialized:
             return
         try:
-            cred_json = os.getenv('GOOGLE_APPLICATION_CREDENTIALS_JSON')
-            if cred_json:
-                cred_dict = json.loads(cred_json)
+            # Intenta leer credenciales desde variables de entorno separadas
+            private_key = os.getenv('FIREBASE_PRIVATE_KEY', '')
+            project_id  = os.getenv('FIREBASE_PROJECT_ID', '')
+            client_email = os.getenv('FIREBASE_CLIENT_EMAIL', '')
+
+            if project_id and client_email and private_key:
+                # Reconstruye el diccionario de credenciales
+                private_key = private_key.replace("\\n", "\n")
+                cred_dict = {
+                    "type": "service_account",
+                    "project_id": project_id,
+                    "private_key_id": os.getenv("FIREBASE_PRIVATE_KEY_ID", ""),
+                    "private_key": private_key,
+                    "client_email": client_email,
+                    "client_id": os.getenv("FIREBASE_CLIENT_ID", ""),
+                    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                    "token_uri": "https://oauth2.googleapis.com/token",
+                    "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+                    "client_x509_cert_url": f"https://www.googleapis.com/robot/v1/metadata/x509/{client_email}"
+                }
                 cred = credentials.Certificate(cred_dict)
                 firebase_admin.initialize_app(cred)
             elif cred_path and os.path.exists(cred_path):
