@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartExport Inventory — Frunacol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/main.css" />
+</head>
+<body>
+
+<!-- =====================================================================
+     SIDEBAR DE NAVEGACIÓN
+====================================================================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🌿</div>
+    <div class="brand-text">
+      <span class="brand-name">SmartExport</span>
+      <span class="brand-sub">Frunacol S.A.</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a href="#" class="nav-item active" data-section="dashboard" onclick="navegarA('dashboard', this)">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" data-section="inventario" onclick="navegarA('inventario', this)">
+      <span class="nav-icon">📦</span>
+      <span class="nav-label">Inventario</span>
+    </a>
+    <a href="#" class="nav-item" data-section="pedidos" onclick="navegarA('pedidos', this)">
+      <span class="nav-icon">🚢</span>
+      <span class="nav-label">Pedidos</span>
+    </a>
+
+    <div class="nav-section-label">Inteligencia</div>
+    <a href="#" class="nav-item nav-item--highlight" data-section="predicciones" onclick="navegarA('predicciones', this)">
+      <span class="nav-icon">🤖</span>
+      <span class="nav-label">Smart Prediction</span>
+      <span class="nav-badge" id="badge-alertas">0</span>
+    </a>
+
+    <div class="nav-section-label">Reportes</div>
+    <a href="#" class="nav-item" data-section="reportes" onclick="navegarA('reportes', this)">
+      <span class="nav-icon">📄</span>
+      <span class="nav-label">Reportes</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="btn-theme-toggle" onclick="toggleTema()" title="Cambiar tema">
+      <span id="theme-icon">☀️</span>
+    </button>
+    <div class="footer-info">
+      <span class="footer-version">v1.0.0</span>
+      <span class="footer-status" id="firebase-status">● Demo</span>
+    </div>
+  </div>
+</aside>
+
+<!-- =====================================================================
+     CONTENIDO PRINCIPAL
+====================================================================== -->
+<main class="main-content">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="topbar-titulo">Dashboard</div>
+    <div class="topbar-actions">
+      <span class="topbar-date" id="topbar-fecha"></span>
+      <div class="topbar-user">
+        <span class="user-avatar">FC</span>
+        <span class="user-name">Frunacol Admin</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================================================================
+       SECCIÓN: DASHBOARD
+  ================================================================ -->
+  <section class="section" id="sec-dashboard">
+    <div class="section-header">
+      <h1 class="section-title">Panel de Control</h1>
+      <p class="section-sub">Vista general del sistema de inventario y exportaciones</p>
+    </div>
+
+    <!-- Tarjetas de métricas -->
+    <div class="cards-grid" id="cards-metricas">
+      <div class="metric-card metric-card--blue">
+        <div class="metric-icon">📦</div>
+        <div class="metric-info">
+          <div class="metric-value" id="m-total-productos">--</div>
+          <div class="metric-label">Total Productos</div>
+        </div>
+      </div>
+      <div class="metric-card metric-card--green">
+        <div class="metric-icon">🏷️</div>
+        <div class="metric-info">
+          <div class="metric-value" id="m-total-stock">--</div>
+          <div class="metric-label">Unidades en Stock</div>
+        </div>
+      </div>
+      <div class="metric-card metric-card--orange">
+        <div class="metric-icon">🚢</div>
+        <div class="metric-info">
+          <div class="metric-value" id="m-pedidos-activos">--</div>
+          <div class="metric-label">Pedidos Activos</div>
+        </div>
+      </div>
+      <div class="metric-card metric-card--red">
+        <div class="metric-icon">⚠️</div>
+        <div class="metric-info">
+          <div class="metric-value" id="m-productos-criticos">--</div>
+          <div class="metric-label">Productos Críticos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de alertas -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">🔔 Alertas Activas</h3>
+      </div>
+      <div class="panel-body" id="lista-alertas">
+        <div class="empty-state">Cargando alertas...</div>
+      </div>
+    </div>
+
+    <!-- Mini tabla de últimos pedidos -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">📋 Últimos Pedidos</h3>
+        <button class="btn btn--sm btn--ghost" onclick="navegarA('pedidos')">Ver todos →</button>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table class="data-table" id="tabla-ultimos-pedidos">
+            <thead>
+              <tr>
+                <th>ID Pedido</th><th>Cliente</th><th>País</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       SECCIÓN: INVENTARIO
+  ================================================================ -->
+  <section class="section hidden" id="sec-inventario">
+    <div class="section-header">
+      <h1 class="section-title">Gestión de Inventario</h1>
+      <p class="section-sub">Registro, consulta, actualización y eliminación de productos</p>
+      <div class="section-actions">
+        <input type="text" class="search-input" id="buscar-inventario" placeholder="🔍 Buscar producto..." oninput="filtrarInventario(this.value)" />
+        <button class="btn btn--primary" onclick="abrirModal('modal-producto')">+ Nuevo Producto</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="data-table" id="tabla-inventario">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Cantidad</th>
+              <th>Ubicación</th>
+              <th>Fecha Ingreso</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-inventario">
+            <tr><td colspan="8" class="loading-row">Cargando inventario...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       SECCIÓN: PEDIDOS
+  ================================================================ -->
+  <section class="section hidden" id="sec-pedidos">
+    <div class="section-header">
+      <h1 class="section-title">Pedidos de Exportación</h1>
+      <p class="section-sub">Seguimiento y gestión de pedidos hacia mercados internacionales</p>
+      <div class="section-actions">
+        <button class="btn btn--primary" onclick="abrirModal('modal-pedido')">+ Nuevo Pedido</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="data-table" id="tabla-pedidos">
+          <thead>
+            <tr>
+              <th>ID Pedido</th>
+              <th>Cliente</th>
+              <th>País Destino</th>
+              <th>Fecha</th>
+              <th>Productos</th>
+              <th>Unidades</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pedidos">
+            <tr><td colspan="8" class="loading-row">Cargando pedidos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       SECCIÓN: SMART PREDICTION
+  ================================================================ -->
+  <section class="section hidden" id="sec-predicciones">
+    <div class="section-header">
+      <h1 class="section-title">🤖 Smart Prediction Export</h1>
+      <p class="section-sub">Análisis inteligente del inventario con predicciones de agotamiento y recomendaciones automáticas</p>
+      <div class="section-actions">
+        <button class="btn btn--primary" onclick="cargarPredicciones()">↻ Actualizar Análisis</button>
+      </div>
+    </div>
+
+    <!-- Resumen de predicciones -->
+    <div class="cards-grid" id="cards-predicciones">
+      <div class="metric-card metric-card--red">
+        <div class="metric-icon">🔴</div>
+        <div class="metric-info">
+          <div class="metric-value" id="p-criticos">--</div>
+          <div class="metric-label">Productos Críticos</div>
+        </div>
+      </div>
+      <div class="metric-card metric-card--orange">
+        <div class="metric-icon">🟡</div>
+        <div class="metric-info">
+          <div class="metric-value" id="p-precaucion">--</div>
+          <div class="metric-label">En Precaución</div>
+        </div>
+      </div>
+      <div class="metric-card metric-card--green">
+        <div class="metric-icon">🔥</div>
+        <div class="metric-info">
+          <div class="metric-value" id="p-alta-rotacion">--</div>
+          <div class="metric-label">Alta Rotación</div>
+        </div>
+      </div>
+      <div class="metric-card metric-card--blue">
+        <div class="metric-icon">📉</div>
+        <div class="metric-info">
+          <div class="metric-value" id="p-baja-rotacion">--</div>
+          <div class="metric-label">Baja Rotación</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de predicciones -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">Análisis por Producto</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="tabla-predicciones">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Stock Actual</th>
+              <th>Promedio/Día</th>
+              <th>Días Restantes</th>
+              <th>Fecha Agotamiento</th>
+              <th>Predicción</th>
+              <th>Recomendación</th>
+              <th>Alerta</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-predicciones">
+            <tr><td colspan="8" class="loading-row">Cargando predicciones...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================
+       SECCIÓN: REPORTES
+  ================================================================ -->
+  <section class="section hidden" id="sec-reportes">
+    <div class="section-header">
+      <h1 class="section-title">Generación de Reportes</h1>
+      <p class="section-sub">Exporta los datos del sistema en formato PDF o Excel</p>
+    </div>
+
+    <div class="reportes-grid">
+      <div class="reporte-card">
+        <div class="reporte-icon">📄</div>
+        <h3 class="reporte-title">Inventario PDF</h3>
+        <p class="reporte-desc">Reporte completo del inventario actual en formato PDF listo para imprimir.</p>
+        <a href="/api/reportes/inventario/pdf" class="btn btn--primary btn--full" target="_blank">
+          Descargar PDF
+        </a>
+      </div>
+      <div class="reporte-card">
+        <div class="reporte-icon">📊</div>
+        <h3 class="reporte-title">Inventario Excel</h3>
+        <p class="reporte-desc">Exporta el inventario en formato Excel (.xlsx) con estilos y columnas listas para análisis.</p>
+        <a href="/api/reportes/inventario/excel" class="btn btn--green btn--full" target="_blank">
+          Descargar Excel
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main><!-- fin main-content -->
+
+<!-- =====================================================================
+     MODAL: CREAR / EDITAR PRODUCTO
+====================================================================== -->
+<div class="modal-overlay hidden" id="modal-producto">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-producto-titulo">Nuevo Producto</h3>
+      <button class="modal-close" onclick="cerrarModal('modal-producto')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-producto" onsubmit="guardarProducto(event)">
+        <input type="hidden" id="prod-edit-codigo" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Código *</label>
+            <input type="text" class="form-input" id="prod-codigo" placeholder="Ej: BAN-001" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nombre del Producto *</label>
+            <input type="text" class="form-input" id="prod-nombre" placeholder="Ej: Banano Premium" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Categoría *</label>
+            <select class="form-input" id="prod-categoria" required>
+              <option value="">Seleccionar...</option>
+              <option>Frutas Tropicales</option>
+              <option>Frutas Cítricas</option>
+              <option>Productos Procesados</option>
+              <option>Frutas Deshidratadas</option>
+              <option>Pulpas y Concentrados</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cantidad *</label>
+            <input type="number" class="form-input" id="prod-cantidad" placeholder="0" min="0" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ubicación</label>
+            <input type="text" class="form-input" id="prod-ubicacion" placeholder="Ej: Bodega A - Estante 1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha de Ingreso</label>
+            <input type="date" class="form-input" id="prod-fecha" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado</label>
+            <select class="form-input" id="prod-estado">
+              <option>Activo</option>
+              <option>Inactivo</option>
+              <option>Crítico</option>
+              <option>Agotado</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn--ghost" onclick="cerrarModal('modal-producto')">Cancelar</button>
+          <button type="submit" class="btn btn--primary">Guardar Producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     MODAL: CREAR / EDITAR PEDIDO
+====================================================================== -->
+<div class="modal-overlay hidden" id="modal-pedido">
+  <div class="modal modal--wide">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-pedido-titulo">Nuevo Pedido de Exportación</h3>
+      <button class="modal-close" onclick="cerrarModal('modal-pedido')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-pedido" onsubmit="guardarPedido(event)">
+        <input type="hidden" id="ped-edit-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Cliente *</label>
+            <input type="text" class="form-input" id="ped-cliente" placeholder="Nombre del cliente" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">País Destino *</label>
+            <select class="form-input" id="ped-pais" required>
+              <option value="">Seleccionar...</option>
+              <option>Alemania</option><option>España</option><option>Francia</option>
+              <option>Italia</option><option>Países Bajos</option><option>Reino Unido</option>
+              <option>Estados Unidos</option><option>Canadá</option><option>Japón</option>
+              <option>China</option><option>Corea del Sur</option><option>Emiratos Árabes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha del Pedido</label>
+            <input type="date" class="form-input" id="ped-fecha" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado</label>
+            <select class="form-input" id="ped-estado">
+              <option>Pendiente</option><option>En Proceso</option>
+              <option>En Tránsito</option><option>Entregado</option><option>Cancelado</option>
+            </select>
+          </div>
+          <div class="form-group form-group--full">
+            <label class="form-label">Observaciones</label>
+            <textarea class="form-input form-textarea" id="ped-observaciones" rows="2" placeholder="Notas adicionales..."></textarea>
+          </div>
+          <!-- Productos del pedido -->
+          <div class="form-group form-group--full">
+            <label class="form-label">Productos del Pedido</label>
+            <div id="lista-productos-pedido">
+              <div class="producto-pedido-row">
+                <input type="text" class="form-input" placeholder="Código (ej: BAN-001)" name="prod-codigo" />
+                <input type="text" class="form-input" placeholder="Nombre producto" name="prod-nombre" />
+                <input type="number" class="form-input" placeholder="Cantidad" name="prod-cantidad" min="1" />
+                <button type="button" class="btn btn--ghost btn--sm" onclick="eliminarFilaProducto(this)">✕</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm mt-8" onclick="agregarFilaProducto()">+ Agregar producto</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn--ghost" onclick="cerrarModal('modal-pedido')">Cancelar</button>
+          <button type="submit" class="btn btn--primary">Guardar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     MODAL: REGISTRAR SALIDA
+====================================================================== -->
+<div class="modal-overlay hidden" id="modal-salida">
+  <div class="modal modal--sm">
+    <div class="modal-header">
+      <h3 class="modal-title">Registrar Salida de Producto</h3>
+      <button class="modal-close" onclick="cerrarModal('modal-salida')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="salida-nombre-producto" class="salida-nombre"></p>
+      <form id="form-salida" onsubmit="confirmarSalida(event)">
+        <input type="hidden" id="salida-codigo" />
+        <div class="form-group">
+          <label class="form-label">Cantidad a descontar *</label>
+          <input type="number" class="form-input" id="salida-cantidad" min="1" required placeholder="0" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn--ghost" onclick="cerrarModal('modal-salida')">Cancelar</button>
+          <button type="submit" class="btn btn--primary">Registrar Salida</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Toast de notificaciones -->
+<div class="toast hidden" id="toast">
+  <span id="toast-msg"></span>
+</div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
