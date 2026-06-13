@@ -75,52 +75,24 @@ class FirebaseManager:
         return cls._instance
 
     def initialize(self, cred_path: str = None):
-    if self.initialized:
-        return
-    try:
-        import json
-        cred_json = os.getenv('GOOGLE_APPLICATION_CREDENTIALS_JSON')
-        if cred_json:
-            cred_dict = json.loads(cred_json)
-            cred = credentials.Certificate(cred_dict)
-            firebase_admin.initialize_app(cred)
-        elif cred_path and os.path.exists(cred_path):
-            cred = credentials.Certificate(cred_path)
-            firebase_admin.initialize_app(cred)
-        else:
-            firebase_admin.initialize_app()
-        self.db = firestore.client()
-        self.initialized = True
-        print("✅ Firebase conectado correctamente")
-    except Exception as e:
-        print(f"⚠️  Firebase no disponible: {e}")
-        print("🔄 Iniciando en MODO DEMO con datos de ejemplo")
-        self.db = None
-        self.initialized = True
-        """
-        Inicializa la conexión con Firebase.
-        
-        Parámetros:
-            cred_path (str): Ruta al archivo JSON de credenciales de Firebase
-        """
-        if self.initialized:               # Condicional: evitar doble inicialización
+        """Inicializa Firebase desde variable de entorno o archivo JSON."""
+        if self.initialized:
             return
-
         try:
-            # Intenta inicializar con credenciales del archivo JSON
-            if cred_path and os.path.exists(cred_path):
+            cred_json = os.getenv('GOOGLE_APPLICATION_CREDENTIALS_JSON')
+            if cred_json:
+                cred_dict = json.loads(cred_json)
+                cred = credentials.Certificate(cred_dict)
+                firebase_admin.initialize_app(cred)
+            elif cred_path and os.path.exists(cred_path):
                 cred = credentials.Certificate(cred_path)
                 firebase_admin.initialize_app(cred)
             else:
-                # Modo demo: usa emulador o credenciales de entorno
                 firebase_admin.initialize_app()
-
-            self.db = firestore.client()   # Obtiene cliente de Firestore
-            self.initialized = True        # Marca como inicializado
+            self.db = firestore.client()
+            self.initialized = True
             print("✅ Firebase conectado correctamente")
-
         except Exception as e:
-            # Si falla Firebase, usamos almacenamiento en memoria (modo demo)
             print(f"⚠️  Firebase no disponible: {e}")
             print("🔄 Iniciando en MODO DEMO con datos de ejemplo")
             self.db = None
